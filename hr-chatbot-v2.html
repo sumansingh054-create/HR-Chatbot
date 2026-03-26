@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PeopleFirst · HR Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"/>
+<style>
+:root {
+  --bg-deep:      #0b0d12;
+  --bg-panel:     #10131a;
+  --bg-card:      #171b26;
+  --bg-input:     #1c2030;
+  --accent:       #c9a96e;
+  --accent-dim:   #9e7840;
+  --accent-soft:  rgba(201,169,110,0.12);
+  --accent-glow:  rgba(201,169,110,0.06);
+  --text-primary: #eee8d8;
+  --text-muted:   #6a7290;
+  --text-soft:    #9aa0b8;
+  --user-bg:      #162340;
+  --user-border:  rgba(40,90,160,0.5);
+  --bot-bg:       #171b26;
+  --bot-border:   rgba(201,169,110,0.14);
+  --border:       rgba(201,169,110,0.13);
+  --danger:       #d95f5f;
+  --success:      #4dbf88;
+  --r-lg: 18px; --r-md: 11px; --r-sm: 7px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow:hidden}
+
+body::after{content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:1}
+
+.orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(80px);z-index:0}
+.orb-1{width:500px;height:500px;top:-180px;right:-120px;background:radial-gradient(circle,rgba(201,169,110,0.05),transparent 70%)}
+.orb-2{width:400px;height:400px;bottom:-100px;left:-100px;background:radial-gradient(circle,rgba(40,90,200,0.04),transparent 70%)}
+
+.app{display:grid;grid-template-columns:264px 1fr;height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sb-head{padding:26px 22px 18px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,#c9a96e,#9e7840);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 14px rgba(201,169,110,0.28)}
+.brand-text{display:flex;flex-direction:column}
+.brand-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;line-height:1;color:var(--text-primary)}
+.brand-tagline{font-size:10px;color:var(--text-muted);letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+
+.new-btn{margin:16px 22px 0;display:flex;align-items:center;gap:8px;padding:9px 14px;background:transparent;border:1px solid var(--border);border-radius:var(--r-md);color:var(--text-soft);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .2s;width:calc(100% - 44px)}
+.new-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+.nav-scroll{flex:1;overflow-y:auto;padding:18px 14px 10px}
+.nav-scroll::-webkit-scrollbar{width:3px}
+.nav-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.sec-label{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--text-muted);padding:0 8px;margin-bottom:7px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all .15s;font-size:12.5px;color:var(--text-soft);margin-bottom:2px;border:1px solid transparent}
+.nav-item:hover{background:var(--bg-card);color:var(--text-primary)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);border-color:var(--border)}
+.nav-icon{font-size:13px;opacity:.8;flex-shrink:0}
+
+.sb-foot{padding:14px 22px;border-top:1px solid var(--border)}
+.conn-badge{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:var(--r-md);border:1px solid rgba(77,191,136,0.25);background:rgba(77,191,136,0.07);margin-bottom:10px;cursor:default}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 7px var(--success);animation:pulse 2s infinite;flex-shrink:0}
+.conn-dot.err{background:var(--danger);box-shadow:0 0 7px var(--danger);animation:none}
+.conn-dot.warn{background:#f59e0b;box-shadow:0 0 7px #f59e0b;animation:none}
+.conn-text{font-size:11px;color:var(--success);flex:1}
+.conn-text.err{color:var(--danger)}
+.conn-text.warn{color:#f59e0b}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.cfg-btn{display:flex;align-items:center;gap:7px;width:100%;padding:8px 10px;border-radius:var(--r-sm);background:none;border:none;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+.cfg-btn:hover{background:var(--bg-card);color:var(--accent)}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;background:var(--bg-deep);overflow:hidden}
+.chat-header{padding:18px 30px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(11,13,18,0.85);backdrop-filter:blur(14px);flex-shrink:0}
+.ch-left{display:flex;flex-direction:column;gap:2px}
+.ch-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600}
+.ch-sub{font-size:11px;color:var(--text-muted)}
+.webhook-pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1px solid var(--border);font-size:10.5px;color:var(--text-muted);font-family:monospace;max-width:280px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:border-color .2s}
+.webhook-pill:hover{border-color:var(--accent)}
+.webhook-pill span{color:var(--accent);overflow:hidden;text-overflow:ellipsis}
+
+/* MESSAGES */
+.msgs{flex:1;overflow-y:auto;padding:28px 30px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:4px}
+.msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:32px;animation:fadeUp .5s ease forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.wlc-icon{width:70px;height:70px;border-radius:22px;background:linear-gradient(135deg,#c9a96e,#9e7840);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:22px;box-shadow:0 8px 32px rgba(201,169,110,0.22)}
+.welcome h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:10px;background:linear-gradient(135deg,var(--text-primary) 40%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.welcome p{font-size:14px;color:var(--text-muted);max-width:420px;line-height:1.65;margin-bottom:30px}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:540px}
+.qa{padding:14px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);cursor:pointer;text-align:left;transition:all .2s}
+.qa:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px);box-shadow:0 6px 24px rgba(201,169,110,0.08)}
+.qa-ico{font-size:18px;margin-bottom:7px}
+.qa-ttl{font-size:12.5px;font-weight:600;color:var(--text-primary);margin-bottom:3px}
+.qa-dsc{font-size:11px;color:var(--text-muted);line-height:1.4}
+
+/* BUBBLES */
+.msg-row{display:flex;gap:10px;animation:msgIn .28s ease forwards;margin-bottom:6px}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-row.user{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.av.bot{background:linear-gradient(135deg,#c9a96e,#9e7840);color:#0b0d12}
+.av.user{background:var(--user-bg);color:var(--accent);border:1px solid var(--user-border)}
+.mb{max-width:66%}
+.bubble{padding:12px 15px;border-radius:var(--r-lg);font-size:13.5px;line-height:1.7}
+.msg-row.bot .bubble{background:var(--bot-bg);border:1px solid var(--bot-border);border-top-left-radius:4px;color:var(--text-primary)}
+.msg-row.user .bubble{background:var(--user-bg);border:1px solid var(--user-border);border-top-right-radius:4px;color:var(--text-primary)}
+.mt{font-size:10px;color:var(--text-muted);margin-top:4px;padding:0 3px}
+.msg-row.user .mt{text-align:right}
+
+.typing-wrap{display:flex;align-items:center;gap:5px;padding:13px 16px;background:var(--bot-bg);border:1px solid var(--bot-border);border-radius:var(--r-lg);border-top-left-radius:4px;width:fit-content}
+.td{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:td 1.1s infinite}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes td{0%,80%,100%{transform:scale(.75);opacity:.3}40%{transform:scale(1.1);opacity:1}}
+
+.bubble strong{color:var(--accent);font-weight:600}
+.bubble em{color:var(--text-soft)}
+.bubble code{background:rgba(201,169,110,0.1);border-radius:4px;padding:1px 5px;font-size:12px;font-family:monospace;color:var(--accent)}
+.bubble ul,.bubble ol{padding-left:18px;margin:6px 0}
+.bubble li{margin-bottom:3px}
+.bubble hr{border:none;border-top:1px solid var(--border);margin:10px 0}
+.bubble blockquote{border-left:3px solid var(--accent);padding-left:10px;color:var(--text-soft);margin:6px 0}
+.bubble .err-box{background:rgba(217,95,95,0.08);border:1px solid rgba(217,95,95,0.25);border-radius:10px;padding:12px 14px;margin-top:4px}
+.bubble .err-title{color:#ef8080;font-weight:600;font-size:13px;margin-bottom:6px}
+.bubble .err-steps{color:var(--text-soft);font-size:12.5px;line-height:1.8}
+.bubble .err-steps b{color:var(--accent)}
+
+/* INPUT */
+.input-area{padding:16px 30px 24px;border-top:1px solid var(--border);background:rgba(11,13,18,0.92);backdrop-filter:blur(14px);flex-shrink:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.chip{padding:4px 11px;background:transparent;border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--text-muted);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+.ibox{display:flex;align-items:flex-end;gap:10px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--r-lg);padding:11px 11px 11px 16px;transition:border-color .2s,box-shadow .2s}
+.ibox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,169,110,0.08)}
+.ibox textarea{flex:1;background:none;border:none;outline:none;color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:13.5px;line-height:1.55;resize:none;min-height:22px;max-height:130px;overflow-y:auto}
+.ibox textarea::placeholder{color:var(--text-muted)}
+.ibox textarea::-webkit-scrollbar{width:3px}
+.ibox textarea::-webkit-scrollbar-thumb{background:var(--border)}
+.send-btn{width:36px;height:36px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,#c9a96e,#9e7840);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#0b0d12;font-size:15px;transition:all .2s}
+.send-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(201,169,110,0.4)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.ifoot{display:flex;justify-content:space-between;margin-top:8px;padding:0 3px}
+.ifoot-hint{font-size:10.5px;color:var(--text-muted)}
+.disclaimer{font-size:10px;color:var(--text-muted);text-align:center;padding:4px 24px 0;line-height:1.5}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{width:520px;max-width:94vw;background:var(--bg-panel);border:1px solid var(--border);border-radius:20px;overflow:hidden;transform:scale(.95) translateY(12px);transition:transform .22s;box-shadow:0 30px 80px rgba(0,0,0,0.7)}
+.overlay.open .modal{transform:scale(1) translateY(0)}
+.mhead{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mtitle{font-family:'Playfair Display',serif;font-size:18px;font-weight:600}
+.mclose{background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;transition:color .15s;line-height:1}
+.mclose:hover{color:var(--text-primary)}
+.mbody{padding:24px 26px}
+.fg{margin-bottom:18px}
+.fl{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:7px;display:block;font-weight:500}
+.fi{width:100%;padding:10px 13px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--text-muted)}
+.fh{font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.4}
+.mfoot{padding:18px 26px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end}
+.btn{padding:8px 18px;border-radius:var(--r-md);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid transparent}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--text-soft)}
+.btn-ghost:hover{border-color:var(--text-soft);color:var(--text-primary)}
+.btn-primary{background:linear-gradient(135deg,#c9a96e,#9e7840);color:#0b0d12}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(201,169,110,0.35);transform:translateY(-1px)}
+.test-result{margin-top:10px;padding:10px 13px;border-radius:var(--r-md);font-size:12px;line-height:1.6;display:none}
+.test-result.ok{background:rgba(77,191,136,0.1);border:1px solid rgba(77,191,136,0.3);color:var(--success)}
+.test-result.fail{background:rgba(217,95,95,0.1);border:1px solid rgba(217,95,95,0.3);color:var(--danger)}
+
+/* CORS BANNER */
+.cors-banner{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);border-radius:12px;padding:13px 16px;margin-bottom:18px;font-size:12px;line-height:1.7;color:#fbbf24}
+.cors-banner strong{color:#f59e0b;display:block;margin-bottom:4px;font-size:13px}
+.cors-banner ol{padding-left:16px;margin:6px 0 0}
+.cors-banner li{margin-bottom:2px;color:#e4c97a}
+
+@media(max-width:680px){
+  .app{grid-template-columns:1fr}.sidebar{display:none}
+  .msgs{padding:18px}.input-area{padding:12px 16px 18px}
+  .chat-header{padding:14px 18px}.qa-grid{grid-template-columns:1fr}
+  .webhook-pill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="brand">
+      <div class="brand-logo">👥</div>
+      <div class="brand-text">
+        <div class="brand-name">PeopleFirst</div>
+        <div class="brand-tagline">HR Intelligence</div>
+      </div>
+    </div>
+  </div>
+  <button class="new-btn" onclick="newChat()"><span style="font-size:15px">＋</span> New Conversation</button>
+  <nav class="nav-scroll">
+    <div class="sec-label">HR Topics</div>
+    <div class="nav-item active" onclick="setTopic(this,'General HR')"><span class="nav-icon">💬</span>General HR</div>
+    <div class="nav-item" onclick="setTopic(this,'Recruitment & Hiring')"><span class="nav-icon">🔍</span>Recruitment & Hiring</div>
+    <div class="nav-item" onclick="setTopic(this,'Leave & Attendance')"><span class="nav-icon">📅</span>Leave & Attendance</div>
+    <div class="nav-item" onclick="setTopic(this,'Payroll & Compensation')"><span class="nav-icon">💰</span>Payroll & Compensation</div>
+    <div class="nav-item" onclick="setTopic(this,'Performance Management')"><span class="nav-icon">📈</span>Performance Management</div>
+    <div class="nav-item" onclick="setTopic(this,'Policy & Compliance')"><span class="nav-icon">⚖️</span>Policy & Compliance</div>
+    <div class="nav-item" onclick="setTopic(this,'Employee Relations')"><span class="nav-icon">🤝</span>Employee Relations</div>
+    <div class="nav-item" onclick="setTopic(this,'Workforce Planning')"><span class="nav-icon">🗺️</span>Workforce Planning</div>
+    <div class="nav-item" onclick="setTopic(this,'Statutory Compliance')"><span class="nav-icon">🏛️</span>Statutory Compliance</div>
+    <div class="nav-item" onclick="setTopic(this,'Separation & Exit')"><span class="nav-icon">🚪</span>Separation & Exit</div>
+  </nav>
+  <div class="sb-foot">
+    <div class="conn-badge" id="connBadge">
+      <div class="conn-dot" id="connDot"></div>
+      <span class="conn-text" id="connText">Checking connection…</span>
+    </div>
+    <button class="cfg-btn" onclick="openModal()">⚙️ &nbsp;Configure Webhook</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="chat-header">
+    <div class="ch-left">
+      <div class="ch-title" id="chatTitle">HR Assistant</div>
+      <div class="ch-sub" id="chatSub">General HR · Powered by your n8n Workflow</div>
+    </div>
+    <div class="webhook-pill" onclick="openModal()" title="Click to configure">🔗 <span id="pillUrl">not configured</span></div>
+  </header>
+
+  <div class="msgs" id="msgs">
+    <div class="welcome" id="welcome">
+      <div class="wlc-icon">🧠</div>
+      <h1>Your HR Copilot is ready</h1>
+      <p>Connected to your n8n HR Chatbot workflow. Ask anything — from Indian labour law to drafting offer letters.</p>
+      <div class="qa-grid">
+        <div class="qa" onclick="quick('What are the key provisions of India\'s new Labour Codes and when do they take effect?')">
+          <div class="qa-ico">⚖️</div><div class="qa-ttl">Labour Code 2024</div>
+          <div class="qa-dsc">India's 4 Labour Codes — compliance guide</div>
+        </div>
+        <div class="qa" onclick="quick('Draft a professional offer letter for a senior software engineer role in India, CTC ₹18 LPA')">
+          <div class="qa-ico">📄</div><div class="qa-ttl">Offer Letter Draft</div>
+          <div class="qa-dsc">Generate compliant offer letter templates</div>
+        </div>
+        <div class="qa" onclick="quick('What is the current PF and ESIC contribution rate for employers and employees in India?')">
+          <div class="qa-ico">🏛️</div><div class="qa-ttl">PF & ESIC Rates</div>
+          <div class="qa-dsc">Statutory contribution requirements</div>
+        </div>
+        <div class="qa" onclick="quick('How should I handle a workplace grievance escalation? Walk me through the process.')">
+          <div class="qa-ico">🤝</div><div class="qa-ttl">Grievance Handling</div>
+          <div class="qa-dsc">Fair & policy-compliant grievance process</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">⚠️ AI outputs are for informational purposes only. Always review HR &amp; legal advice with qualified legal counsel or a certified HR expert before implementation.</div>
+
+  <div class="input-area">
+    <div class="chips">
+      <button class="chip" onclick="quick('What is the maternity benefit entitlement under the Maternity Benefit Act India?')">Maternity Benefits</button>
+      <button class="chip" onclick="quick('Help me write a Performance Improvement Plan (PIP) for an underperforming employee')">Draft a PIP</button>
+      <button class="chip" onclick="quick('What are standard notice period norms in the Indian IT sector?')">Notice Period</button>
+      <button class="chip" onclick="quick('How to calculate gratuity for an employee with 6 years of service in India?')">Gratuity Calc</button>
+      <button class="chip" onclick="quick('What mandatory documents are required during employee onboarding in India?')">Onboarding Docs</button>
+    </div>
+    <div class="ibox">
+      <textarea id="inp" placeholder="Ask an HR question… (Enter to send · Shift+Enter for new line)" rows="1" onkeydown="onKey(event)" oninput="autoH(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="send()" title="Send">➤</button>
+    </div>
+    <div class="ifoot">
+      <span class="ifoot-hint">Session: <span id="sidDisplay">—</span></span>
+      <span class="ifoot-hint">Topic: <span id="topicDisplay">General HR</span></span>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- CONFIG MODAL -->
+<div class="overlay" id="overlay" onclick="ovClick(event)">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle">⚙️ Webhook Configuration</span>
+      <button class="mclose" onclick="closeModal()">×</button>
+    </div>
+    <div class="mbody">
+      <div class="cors-banner">
+        <strong>⚠️ CORS must be enabled in n8n first</strong>
+        <ol>
+          <li>Open your <b>HR Chatbot workflow</b> in n8n</li>
+          <li>Click the <b>Webhook</b> trigger node</li>
+          <li>Under <b>Options</b> → set <b>"Allowed Origins (CORS)"</b> to <code style="color:#fbbf24;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px">*</code></li>
+          <li>Click <b>Save</b>, then toggle workflow <b>Active</b></li>
+        </ol>
+      </div>
+      <div class="fg">
+        <label class="fl">n8n Webhook URL</label>
+        <input class="fi" type="url" id="cfgUrl" placeholder="https://your-n8n.com/webhook/your-id"/>
+        <div class="fh">Your production webhook URL. Found in the Webhook node inside n8n.</div>
+      </div>
+      <div class="fg">
+        <label class="fl">Message Field Key</label>
+        <input class="fi" type="text" id="cfgMsgKey" value="chatInput" placeholder="chatInput"/>
+        <div class="fh">JSON key sent to n8n. Must match what your workflow reads — use <code style="color:var(--accent)">chatInput</code></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Response Key (from n8n)</label>
+        <input class="fi" type="text" id="cfgRespKey" value="output" placeholder="output"/>
+        <div class="fh">JSON key in n8n's response. The AI Agent node outputs <code style="color:var(--accent)">output</code> by default.</div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:4px;justify-content:center;display:flex" onclick="testWebhook()">🔌 &nbsp;Test Connection</button>
+      <div class="test-result" id="testResult"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConfig()">Save & Connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const WEBHOOK_URL = 'https://gerotoone.n8n-wsk.com/webhook/6de3d639-05f7-40ca-9d45-e7bb1d46309a';
+
+const DEFAULTS = {
+  url:     WEBHOOK_URL,
+  msgKey:  'chatInput',
+  respKey: 'output',
+};
+
+let cfg = {
+  url:     localStorage.getItem('pf_url')     || DEFAULTS.url,
+  msgKey:  localStorage.getItem('pf_msgkey')  || DEFAULTS.msgKey,
+  respKey: localStorage.getItem('pf_respkey') || DEFAULTS.respKey,
+};
+
+let sessionId    = 'sess_' + Math.random().toString(36).slice(2, 10);
+let currentTopic = 'General HR';
+let busy         = false;
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+(function init(){
+  document.getElementById('sidDisplay').textContent   = sessionId;
+  document.getElementById('topicDisplay').textContent = currentTopic;
+  updatePill();
+  // Probe connection silently on load
+  probeConnection();
+})();
+
+function updatePill(){
+  try {
+    const u = new URL(cfg.url);
+    document.getElementById('pillUrl').textContent = u.host + u.pathname.slice(0,20) + '…';
+  } catch(e){
+    document.getElementById('pillUrl').textContent = 'not configured';
+  }
+}
+
+// ─── CONNECTION PROBE ─────────────────────────────────────────────────────────
+async function probeConnection(){
+  syncConn('checking');
+  try {
+    const r = await fetch(cfg.url, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ chatInput: '__ping__', sessionId: 'probe', topic: 'ping' }),
+      signal: AbortSignal.timeout(8000),
+    });
+    syncConn(r.ok || r.status < 500 ? 'ok' : 'err');
+  } catch(e){
+    syncConn('err');
+  }
+}
+
+function syncConn(state){
+  const dot   = document.getElementById('connDot');
+  const txt   = document.getElementById('connText');
+  const badge = document.getElementById('connBadge');
+  if(state === 'ok'){
+    dot.className = 'conn-dot';
+    txt.className = 'conn-text';
+    txt.textContent = 'n8n Workflow Connected';
+    badge.style.borderColor = 'rgba(77,191,136,0.25)';
+    badge.style.background  = 'rgba(77,191,136,0.07)';
+  } else if(state === 'err'){
+    dot.className = 'conn-dot err';
+    txt.className = 'conn-text err';
+    txt.textContent = 'Connection Error';
+    badge.style.borderColor = 'rgba(217,95,95,0.25)';
+    badge.style.background  = 'rgba(217,95,95,0.07)';
+  } else {
+    dot.className = 'conn-dot warn';
+    txt.className = 'conn-text warn';
+    txt.textContent = 'Checking…';
+    badge.style.borderColor = 'rgba(245,158,11,0.25)';
+    badge.style.background  = 'rgba(245,158,11,0.07)';
+  }
+}
+
+// ─── TOPIC / CHAT CONTROLS ────────────────────────────────────────────────────
+function setTopic(el, t){
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  currentTopic = t;
+  document.getElementById('topicDisplay').textContent = t;
+  document.getElementById('chatSub').textContent      = t + ' · Powered by your n8n Workflow';
+}
+
+function newChat(){
+  sessionId = 'sess_' + Math.random().toString(36).slice(2, 10);
+  document.getElementById('sidDisplay').textContent = sessionId;
+  document.getElementById('msgs').innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="wlc-icon">🧠</div>
+      <h1>Your HR Copilot is ready</h1>
+      <p>New session started. Ask anything about HR, Indian labour law, or people policies.</p>
+      <div class="qa-grid">
+        <div class="qa" onclick="quick('What are India\\'s key Labour Code provisions?')">
+          <div class="qa-ico">⚖️</div><div class="qa-ttl">Labour Code 2024</div><div class="qa-dsc">India's compliance guide</div>
+        </div>
+        <div class="qa" onclick="quick('Draft an offer letter for a senior software engineer CTC ₹18 LPA')">
+          <div class="qa-ico">📄</div><div class="qa-ttl">Offer Letter</div><div class="qa-dsc">Compliant templates</div>
+        </div>
+        <div class="qa" onclick="quick('What are current PF and ESIC contribution rates in India?')">
+          <div class="qa-ico">🏛️</div><div class="qa-ttl">PF & ESIC</div><div class="qa-dsc">Statutory contributions</div>
+        </div>
+        <div class="qa" onclick="quick('How do I handle grievance escalation fairly?')">
+          <div class="qa-ico">🤝</div><div class="qa-ttl">Grievance</div><div class="qa-dsc">Policy-compliant process</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function quick(text){
+  document.getElementById('inp').value = text;
+  send();
+}
+
+function onKey(e){
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+}
+
+function autoH(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 130) + 'px';
+}
+
+// ─── SEND MESSAGE ─────────────────────────────────────────────────────────────
+async function send(){
+  if(busy) return;
+  const inp  = document.getElementById('inp');
+  const text = inp.value.trim();
+  if(!text) return;
+
+  const wlc = document.getElementById('welcome');
+  if(wlc) wlc.remove();
+
+  addMsg('user', text);
+  inp.value = ''; inp.style.height = 'auto';
+
+  if(!cfg.url){
+    addMsg('bot', '⚠️ **Webhook not configured.** Click ⚙️ **Configure Webhook** in the sidebar.');
+    return;
+  }
+
+  const typId = showTyping();
+  busy = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const payload = {
+      [cfg.msgKey]: text,
+      sessionId,
+      topic:     currentTopic,
+      timestamp: new Date().toISOString(),
+    };
+
+    const controller = new AbortController();
+    const timeout    = setTimeout(() => controller.abort(), 30000);
+
+    const res = await fetch(cfg.url, {
+      method:  'POST',
+      mode:    'cors',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept':       'application/json',
+      },
+      body:   JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if(!res.ok) throw new Error('HTTP ' + res.status + ' — ' + res.statusText);
+
+    const ct = res.headers.get('content-type') || '';
+    let reply = '';
+
+    if(ct.includes('application/json') || ct.includes('text/json')){
+      const raw  = await res.text();
+      let   data = {};
+      try { data = JSON.parse(raw); } catch(_){ reply = raw; }
+      if(!reply){
+        // Unwrap array if needed
+        const d = Array.isArray(data) ? data[0] : data;
+        reply = pick(d, cfg.respKey)
+             || pick(d, 'output')
+             || pick(d, 'text')
+             || pick(d, 'message')
+             || pick(d, 'response')
+             || pick(d, 'reply')
+             || pick(d, 'answer')
+             || pick(d, 'result')
+             || pick(d, 'content')
+             || (d && typeof d === 'object' ? JSON.stringify(d, null, 2) : String(d));
+      }
+    } else {
+      reply = await res.text();
+    }
+
+    removeTyping(typId);
+    addMsg('bot', reply || '*(No reply from workflow — check n8n execution log)*');
+    syncConn('ok');
+
+  } catch(err){
+    removeTyping(typId);
+    syncConn('err');
+
+    const msg = (err.message || '').toLowerCase();
+    const isTimeout = msg.includes('abort') || msg.includes('timeout');
+    const isCors    = msg.includes('cors')  || msg.includes('blocked') || msg.includes('opaque');
+    const isNet     = msg.includes('fetch') || msg.includes('network') || msg.includes('failed');
+
+    if(isTimeout){
+      addMsg('bot', buildErrHtml(
+        '⏱️ Request Timed Out (30s)',
+        'n8n took too long to respond. This usually means the workflow is running but slow.',
+        ['Check n8n execution log for errors', 'Gemini API key may have expired', 'Google Sheet may be unreachable']
+      ));
+    } else if(isCors || isNet){
+      addMsg('bot', buildErrHtml(
+        '🚫 Cannot Reach n8n — CORS or Network Error',
+        'The browser is blocked from reaching your n8n webhook. Fix this in n8n:',
+        [
+          'Open your <b>HR Chatbot workflow</b> in n8n',
+          'Click the <b>Webhook</b> node → <b>Options</b>',
+          'Set <b>"Allowed Origins (CORS)"</b> to <code>*</code>',
+          'Click <b>Save</b> → toggle workflow <b>Active</b>',
+          'Also check: Is the workflow <b>Active</b>? Is n8n running?'
+        ]
+      ));
+    } else {
+      addMsg('bot', '❌ **Error:** ' + err.message);
+    }
+  } finally {
+    busy = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+function buildErrHtml(title, subtitle, steps){
+  const stepsHtml = steps.map(s => `<li>${s}</li>`).join('');
+  return `<div class="err-box"><div class="err-title">${title}</div><div class="err-steps">${subtitle}<br/><ol style="padding-left:16px;margin-top:6px">${stepsHtml}</ol></div></div>`;
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function pick(obj, path){
+  if(!path || !obj) return null;
+  let cur = obj;
+  for(const p of path.split('.')){
+    if(cur == null || typeof cur !== 'object') return null;
+    cur = cur[p];
+  }
+  return typeof cur === 'string' ? cur : (cur != null ? JSON.stringify(cur) : null);
+}
+
+function fmt(t){
+  // If t contains HTML (from buildErrHtml), don't escape it
+  if(t && t.startsWith('<div class="err-box"')) return t;
+  return t
+    .replace(/&/g,              '&amp;')
+    .replace(/</g,              '&lt;')
+    .replace(/>/g,              '&gt;')
+    .replace(/\*\*(.*?)\*\*/g,  '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,      '<em>$1</em>')
+    .replace(/`(.*?)`/g,        '<code>$1</code>')
+    .replace(/^---+$/gm,        '<hr/>')
+    .replace(/^> (.+)/gm,       '<blockquote>$1</blockquote>')
+    .replace(/\n/g,             '<br/>');
+}
+
+function addMsg(role, text){
+  const wrap = document.getElementById('msgs');
+  const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  wrap.insertAdjacentHTML('beforeend', `
+    <div class="msg-row ${role}">
+      <div class="av ${role}">${role === 'bot' ? '🤖' : 'HR'}</div>
+      <div class="mb">
+        <div class="bubble">${fmt(text)}</div>
+        <div class="mt">${time}</div>
+      </div>
+    </div>`);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping(){
+  const id   = 'typ_' + Date.now();
+  const wrap = document.getElementById('msgs');
+  wrap.insertAdjacentHTML('beforeend', `
+    <div class="msg-row bot" id="${id}">
+      <div class="av bot">🤖</div>
+      <div class="mb">
+        <div class="typing-wrap">
+          <div class="td"></div><div class="td"></div><div class="td"></div>
+        </div>
+      </div>
+    </div>`);
+  wrap.scrollTop = wrap.scrollHeight;
+  return id;
+}
+
+function removeTyping(id){ const el = document.getElementById(id); if(el) el.remove(); }
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(){
+  document.getElementById('cfgUrl').value     = cfg.url;
+  document.getElementById('cfgMsgKey').value  = cfg.msgKey;
+  document.getElementById('cfgRespKey').value = cfg.respKey;
+  document.getElementById('testResult').style.display = 'none';
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+function ovClick(e){ if(e.target === document.getElementById('overlay')) closeModal(); }
+
+function saveConfig(){
+  cfg.url     = document.getElementById('cfgUrl').value.trim()     || DEFAULTS.url;
+  cfg.msgKey  = document.getElementById('cfgMsgKey').value.trim()  || DEFAULTS.msgKey;
+  cfg.respKey = document.getElementById('cfgRespKey').value.trim() || DEFAULTS.respKey;
+  localStorage.setItem('pf_url',     cfg.url);
+  localStorage.setItem('pf_msgkey',  cfg.msgKey);
+  localStorage.setItem('pf_respkey', cfg.respKey);
+  updatePill();
+  closeModal();
+  probeConnection();
+}
+
+async function testWebhook(){
+  const url = document.getElementById('cfgUrl').value.trim();
+  const key = document.getElementById('cfgMsgKey').value.trim() || 'chatInput';
+  const res = document.getElementById('testResult');
+  res.style.display = 'block';
+  res.className = 'test-result';
+  res.textContent = '🔄 Testing connection…';
+  try {
+    const r = await fetch(url, {
+      method:  'POST',
+      mode:    'cors',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body:    JSON.stringify({ [key]: '__ping__', sessionId: 'test_001', topic: 'Test' }),
+      signal:  AbortSignal.timeout(10000),
+    });
+    if(r.ok || r.status < 500){
+      res.className = 'test-result ok';
+      res.textContent = '✅ Connection successful! Webhook responded with HTTP ' + r.status + '. Your n8n workflow is live.';
+    } else {
+      res.className = 'test-result fail';
+      res.textContent = '⚠️ Webhook returned HTTP ' + r.status + '. Ensure your n8n workflow is toggled Active.';
+    }
+  } catch(e){
+    res.className = 'test-result fail';
+    const isCors = e.message.toLowerCase().includes('failed') || e.message.toLowerCase().includes('cors');
+    res.innerHTML = isCors
+      ? '❌ <strong>CORS Blocked.</strong> In n8n: Webhook node → Options → "Allowed Origins (CORS)" → set to <code>*</code> → Save → Activate workflow.'
+      : '❌ Cannot reach webhook. Check n8n is running and the workflow is Active. Error: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
